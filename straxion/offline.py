@@ -25,6 +25,8 @@ class OfflineContext(strax.Context):
     external calibration files must be verified even on repeated storage reads.
     """
 
+    calibration_modes: tuple[str, ...] = ("averaged", "per_scan")
+
     def _plugins_are_cached(self, targets, chunk_number=None):
         return False
 
@@ -55,8 +57,8 @@ class OfflineContext(strax.Context):
     def _resolved_config(self, run_id, plugin):
         cfg = self.config.copy()
         mode = self.context_config["calibration_mode"]
-        if mode not in ("averaged", "per_scan"):
-            raise ValueError("calibration_mode must be 'averaged' or 'per_scan'")
+        if mode not in self.calibration_modes:
+            raise ValueError(f"calibration_mode must be one of {self.calibration_modes}")
         manifest = self._manifest()
         if manifest is not None:
             if mode != "averaged":
@@ -93,9 +95,9 @@ class OfflineContext(strax.Context):
 
         if "dx_map_sha256" in plugin.takes_config:
             filename = cfg.get("dx_map_filename", "")
-            if mode == "per_scan":
+            if mode != "averaged":
                 if filename:
-                    raise ValueError("per_scan mode cannot also specify an averaged map")
+                    raise ValueError(f"{mode} mode cannot also specify an averaged map")
             else:
                 if not filename:
                     raise ValueError(
@@ -146,7 +148,12 @@ class OfflineContext(strax.Context):
         previous_config = p.config.copy() if hasattr(p, "lineage") else {}
         strax.Context._set_plugin_config(resolved, p, run_id, tolerant=tolerant)
         if hasattr(p, "lineage"):
-            for key in ("dx_map_sha256", "scan_calibration_sha256", "template_content_sha256"):
+            for key in (
+                "dx_map_sha256",
+                "sr5_reference_sha256",
+                "scan_calibration_sha256",
+                "template_content_sha256",
+            ):
                 previous = previous_config.get(key, "")
                 if previous and previous != p.config.get(key, ""):
                     raise ValueError(

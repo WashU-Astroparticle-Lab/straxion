@@ -7,6 +7,8 @@ from pathlib import Path
 # when deliberately changing those assets; setup verifies the full file contents.
 DEFAULT_TEMPLATE_CONTENT_SHA256 = "0b93bb85b9dd6fa6bb7412322f293ab10500bc86ea01f0dc94f6f824e88b81e2"
 
+SR5_DM_TEMPLATE_SHA256 = "5a7f08532d314a429d407a836d2a7932358aa10f56938313e886905199d364ad"
+
 
 def file_sha256(path):
     with open(path, "rb") as stream:

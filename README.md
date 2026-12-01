@@ -19,7 +19,9 @@ pip install -e ./
 ## Tutorials
 - For individual SR5 Zarr acquisitions, use the [SR5 single-run wrapper](docs/sr5_online.md)
   with explicit scan filenames and SR3 templates.
-- For completed science runs, use the [offline production workflow](docs/OFFLINE_PRODUCTION.md).
+- For completed SR5-DM acquisitions, use the [SR5 offline context](docs/sr5_offline.md)
+  with an operating-phase reference and the bundled SR5-DM templates.
+- For completed SR1–4 science runs, use the [offline production workflow](docs/OFFLINE_PRODUCTION.md).
   The offline context defaults to frozen epoch-averaged maps; per-scan processing requires
   `calibration_mode="per_scan"`.
 - See [this document](https://strax.readthedocs.io/en/latest/) for `strax` related functionality.

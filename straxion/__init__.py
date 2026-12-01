@@ -16,3 +16,4 @@ from . import colors
 from .colors import *
 
 from .calibration import prepare_offline_calibration
+from .sr5_reference import prepare_sr5_dm_reference, sr5_dm_scan_files
