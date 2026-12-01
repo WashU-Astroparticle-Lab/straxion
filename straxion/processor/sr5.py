@@ -137,3 +137,69 @@ class SR5Truth(Truth):
     def compute(self, raw_records):
         science = _science_records(raw_records, self.config["sr5_science_channels"])
         return super().compute(science)
+
+
+@strax.takes_config(
+    strax.Option("sr5_reference_path", type=str, track=False),
+    strax.Option("sr5_reference_sha256", type=str),
+)
+class SR5OfflineRecords(SR5DxRecords):
+    """Evaluate the run-wide reference at the acquisition's operating phase."""
+
+    __version__ = "0.1.0"
+
+    def _load_correction_files(self):
+        super()._load_correction_files()
+        # Fit the same gain and IQ geometry used to build the reference. The
+        # waveform gain and operating phase are evaluated at the actual tone.
+        self.fres = np.asarray(self.config["sr5_fres_requested"][: len(self.fres)], dtype=float)
+
+    def _setup_frequency_interpolation_models(self):
+        from ..sr5 import scan_digest
+        from ..sr5_reference import load_sr5_reference
+
+        if scan_digest(self.config["sr5_scan_files"]) != self.config["scan_calibration_sha256"]:
+            raise ValueError("SR5 scan changed during offline records setup")
+        theta, shape = load_sr5_reference(
+            self.config["sr5_reference_path"],
+            self.config["sr5_reference_sha256"],
+            self.config["scan_calibration_sha256"],
+            len(self.fres),
+        )
+        actual = np.asarray(self.config["sr5_fres"][: len(self.fres)], dtype=np.float64)
+        self.thetas_at_fres = np.empty_like(actual)
+        self.interp_x_data, self.interp_y_data = [], []
+        self.interpolated_freqs = actual.copy()
+        for ch, tone in enumerate(actual):
+            order = np.argsort(self.fine_f[ch])
+            freq = self.fine_f[ch, order]
+            if np.any(np.diff(freq) <= 0):
+                raise ValueError(f"Duplicate fine-scan frequencies on channel {ch}")
+            angle = np.unwrap(self.fine_z_corrected[ch, order].real)
+            operating = np.interp(tone, freq, angle) % (2 * np.pi)
+            if not theta[ch, 0] <= operating <= theta[ch, -1]:
+                raise ValueError(f"Operating phase outside reference on channel {ch}")
+            self.thetas_at_fres[ch] = operating
+            pivot = np.interp(operating, theta[ch], shape[ch])
+            # DxRecords.compute linearly interpolates f, then forms (f-f0)/f0.
+            self.interp_x_data.append(theta[ch] - operating)
+            self.interp_y_data.append(tone * (1 + (shape[ch] - pivot) / (1 + pivot)))
+        offset = actual - self.fres
+        self.i_model_vals = np.array([model(d) for model, d in zip(self.i_models, offset)])
+        self.q_model_vals = np.array([model(d) for model, d in zip(self.q_models, offset)])
+        self.iq_centers_real = self.iq_centers.real
+        self.iq_centers_imag = self.iq_centers.imag
+
+    def infer_dtype(self):
+        return np.dtype(
+            super().infer_dtype().descr
+            + [(("At least one sample outside the shared phase range", "dx_extrapolated"), "?")]
+        )
+
+    def compute(self, raw_records, truth):
+        records = super().compute(raw_records, truth)
+        for record in records:
+            grid = self.interp_x_data[record["channel"]]
+            phase = record["data_dtheta"][: record["length"]]
+            record["dx_extrapolated"] = np.any((phase < grid[0]) | (phase > grid[-1]))
+        return records

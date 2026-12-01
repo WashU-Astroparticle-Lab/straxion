@@ -23,6 +23,10 @@ def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
+def scan_digest(files):
+    return _digest({role: file_sha256(files[role]) for role in SCAN_ROLES})
+
+
 def _open_array(path, ts):
     """Require physical CRS payloads before opening a read-only array."""
     meta = json.loads((path / "zarr.json").read_text())
@@ -95,10 +99,10 @@ def open_acquisition(path):
 class SR5Context(OfflineContext):
     """Resolve native metadata before dtype inference and lineage construction."""
 
+    calibration_modes = ("per_scan",)
+
     def _resolved_config(self, run_id, plugin):
         cfg = super()._resolved_config(run_id, plugin)
-        if self.context_config["calibration_mode"] != "per_scan":
-            raise ValueError("SR5 online processing requires per_scan calibration")
         _, metadata, digest = open_acquisition(cfg["sr5_group_path"])
         low, high = cfg["channel_map"][cfg.get("sub_detector", "kids")]
         if low != 0 or high < 0 or high + 1 > metadata["shape"][1]:
@@ -116,9 +120,7 @@ class SR5Context(OfflineContext):
             files = cfg["sr5_scan_files"]
             if set(files) != set(SCAN_ROLES):
                 raise ValueError(f"Provide exactly these scan files: {SCAN_ROLES}")
-            cfg["scan_calibration_sha256"] = _digest(
-                {role: file_sha256(files[role]) for role in SCAN_ROLES}
-            )
+            cfg["scan_calibration_sha256"] = scan_digest(files)
             cfg["sr5_fres"] = tuple(metadata["fres"])
             cfg["sr5_fres_requested"] = tuple(metadata["fres_requested"])
         return cfg
@@ -128,3 +130,21 @@ class SR5Context(OfflineContext):
         super()._set_plugin_config(p, run_id, tolerant=tolerant)
         if previous and previous != p.config.get("sr5_metadata_sha256"):
             raise ValueError("Zarr metadata changed after lineage creation")
+
+
+class SR5OfflineContext(SR5Context):
+    """Use native SR5 acquisitions with one pinned operating-phase reference."""
+
+    calibration_modes = ("operating_phase",)
+
+    def _resolved_config(self, run_id, plugin):
+        cfg = super()._resolved_config(run_id, plugin)
+        if "sr5_reference_sha256" in plugin.takes_config:
+            if (
+                cfg.get("widescan_resolution", 1000.0) != 1000.0
+                or cfg.get("cable_correction_polyfit_order", 5) != 5
+            ):
+                raise ValueError("SR5 reference requires its standard wide-scan correction")
+            if file_sha256(cfg["sr5_reference_path"]) != cfg["sr5_reference_sha256"]:
+                raise ValueError("SR5 reference changed after it was pinned")
+        return cfg

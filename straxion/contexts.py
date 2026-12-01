@@ -5,8 +5,10 @@ import straxion
 from pathlib import Path
 from .calibration import file_sha256, prepare_offline_calibration
 from .offline import OfflineContext
-from .sr5 import SR5Context
-from .processor.sr5 import SR5RawRecords, SR5DxRecords, SR5Truth
+from .constants import SR5_DM_TEMPLATE_FOLDER
+from .processing_provenance import SR5_DM_TEMPLATE_SHA256
+from .sr5 import SR5Context, SR5OfflineContext
+from .processor.sr5 import SR5RawRecords, SR5DxRecords, SR5OfflineRecords, SR5Truth
 
 common_options: Dict[str, Any] = dict(
     # register_all=[straxion.plugins],
@@ -146,21 +148,82 @@ def qualiphide_sr5_online(
     channel_map) enter calibrated records, salting and downstream products.
     The DAQ macro owns readiness and calls ``st.make(run_id, targets)``.
     """
+    return _sr5_context(
+        group_path,
+        scan_files,
+        template_interp_folder,
+        output_folder,
+        config,
+        SR5Context,
+        SR5DxRecords,
+        "per_scan",
+        kwargs,
+    )
+
+
+def qualiphide_sr5_offline(
+    *,
+    group_path,
+    scan_files,
+    reference_path,
+    output_folder="./strax_data",
+    template_interp_folder=SR5_DM_TEMPLATE_FOLDER,
+    config=None,
+    **kwargs,
+):
+    """Process one completed SR5-DM acquisition with the frozen absolute-phase reference.
+
+    Prepare reference_path once with prepare_sr5_dm_reference. Supply the five
+    scan files for this acquisition. By default records and classification use
+    the packaged SR5-DM per-channel templates.
+    """
+    cfg = dict(config or {})
+    if Path(template_interp_folder).resolve() == Path(SR5_DM_TEMPLATE_FOLDER).resolve() and (
+        "template_interp_path" not in cfg
+    ):
+        cfg.setdefault("template_content_sha256", SR5_DM_TEMPLATE_SHA256)
+    reference = Path(reference_path).resolve()
+    cfg["sr5_reference_path"] = str(reference)
+    cfg.setdefault("sr5_reference_sha256", file_sha256(reference))
+    return _sr5_context(
+        group_path,
+        scan_files,
+        template_interp_folder,
+        output_folder,
+        cfg,
+        SR5OfflineContext,
+        SR5OfflineRecords,
+        "operating_phase",
+        kwargs,
+    )
+
+
+def _sr5_context(
+    group_path,
+    scan_files,
+    template_interp_folder,
+    output_folder,
+    config,
+    context_class,
+    records_class,
+    mode,
+    kwargs,
+):
     cfg = {**common_config, **(config or {})}
     cfg.update(
         sr5_group_path=str(Path(group_path).resolve()),
         sr5_scan_files={role: str(Path(path).resolve()) for role, path in scan_files.items()},
         template_interp_folder=str(Path(template_interp_folder).resolve()),
     )
-    st = SR5Context(
+    st = context_class(
         config=cfg,
-        calibration_mode="per_scan",
+        calibration_mode=mode,
         **{**common_options, **kwargs},
     )
     st.register(
         [
             SR5RawRecords,
-            SR5DxRecords,
+            records_class,
             straxion.plugins.hits.DxHits,
             straxion.plugins.hit_classification.DxHitClassification,
             straxion.plugins.substrate_events.SubstrateEvents,
