@@ -132,7 +132,7 @@ def qualiphide_sr5_online(
     *,
     group_path,
     scan_files,
-    template_interp_folder,
+    template_interp_folder=None,
     output_folder="./strax_data",
     config=None,
     **kwargs,
@@ -140,7 +140,7 @@ def qualiphide_sr5_online(
     """Process one completed SR5 group with the offline algorithms.
 
     Pass all five scan filenames as a mapping with keys fine_f, fine_z,
-    wide_f, wide_z, fres. Pass the SR3 template directory explicitly. Sampling
+    wide_f, wide_z, fres. Templates default to the bundled SR5-DM set. Sampling
     frequency, record length, and California acquisition time come from Zarr.
     Raw records retain all acquired tones; only channels 0-40 (the science
     channel_map) enter calibrated records, salting and downstream products.
@@ -150,8 +150,9 @@ def qualiphide_sr5_online(
     cfg.update(
         sr5_group_path=str(Path(group_path).resolve()),
         sr5_scan_files={role: str(Path(path).resolve()) for role, path in scan_files.items()},
-        template_interp_folder=str(Path(template_interp_folder).resolve()),
     )
+    if template_interp_folder is not None:
+        cfg["template_interp_folder"] = str(Path(template_interp_folder).resolve())
     st = SR5Context(
         config=cfg,
         calibration_mode="per_scan",

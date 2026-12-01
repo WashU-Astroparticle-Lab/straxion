@@ -10,6 +10,7 @@ import pytest
 
 import straxion
 from straxion.constants import TEMPLATE_INTERP_FOLDER
+from straxion.processing_provenance import DEFAULT_TEMPLATE_CONTENT_SHA256
 from straxion.hit_metadata import sample_offset_ns, timing_dtype
 from straxion.sr5 import open_acquisition
 from tests.test_offline_calibration import write_scan
@@ -92,7 +93,6 @@ def make_acquisition(tmp_path, n_channels=1, scan_channels=None):
     st = straxion.qualiphide_sr5_online(
         group_path=path,
         scan_files=files,
-        template_interp_folder=TEMPLATE_INTERP_FOLDER,
         output_folder=tmp_path / "processed",
         config=dict(channel_map=immutabledict(kids=(0, min(n_channels, 41) - 1))),
     )
@@ -102,6 +102,27 @@ def make_acquisition(tmp_path, n_channels=1, scan_channels=None):
 @pytest.fixture
 def acquisition(tmp_path):
     return make_acquisition(tmp_path)
+
+
+def test_default_templates_and_explicit_override(acquisition, tmp_path):
+    st, group, _ = acquisition
+    classifier = st.get_single_plugin("100", "hit_classification")
+    assert Path(classifier.template_interp_folder).name == "sr5_dm_template_interps"
+    assert set(classifier.At_interp_dict) == set(range(41))
+    assert classifier.config["template_content_sha256"] == DEFAULT_TEMPLATE_CONTENT_SHA256
+
+    legacy_folder = Path(TEMPLATE_INTERP_FOLDER).with_name("sr2_pt2_templates")
+    legacy = straxion.qualiphide_sr5_online(
+        group_path=group,
+        scan_files=st.config["sr5_scan_files"],
+        output_folder=tmp_path / "legacy",
+        config={"channel_map": st.config["channel_map"]},
+        template_interp_folder=legacy_folder,
+    )
+    previous = legacy.get_single_plugin("100", "hit_classification")
+    assert Path(previous.template_interp_folder) == legacy_folder
+    assert previous.config["template_content_sha256"] != DEFAULT_TEMPLATE_CONTENT_SHA256
+    assert legacy.key_for("100", "hit_classification") != st.key_for("100", "hit_classification")
 
 
 def test_full_sharded_acquisition_and_fractional_time(acquisition):

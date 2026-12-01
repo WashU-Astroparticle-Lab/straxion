@@ -14,17 +14,17 @@ format.
 
 The DAQ macro supplies a completed, immutable group and the five scan files
 actually used for that acquisition. It owns the decision about when to call
-this function. No scan discovery or averaged calibration is involved.
+this function. The default pulse templates come from SR5-DM for channels 0–40.
+Pass `template_interp_folder=` to select a different set. No scan discovery or averaged calibration is involved.
 
 ```python
 from straxion import qualiphide_sr5_online
 
 
-def process_sr5_run(run_id, group_path, scan_files, sr3_templates, output_folder):
+def process_sr5_run(run_id, group_path, scan_files, output_folder):
     st = qualiphide_sr5_online(
         group_path=group_path,
         scan_files=scan_files,
-        template_interp_folder=sr3_templates,
         output_folder=output_folder,
         config=dict(
             substrate_time_basis="ma",
@@ -48,7 +48,6 @@ st = process_sr5_run(
         "wide_z": "/data/SR5_set-1700000000/iq_wide_z_a0p5-1700000000.npy",
         "fres": "/data/SR5_set-1700000000/fres_a0p5-1700000000.npy",
     },
-    sr3_templates="/calibration/sr3_template_interps",
     output_folder="/processed/sr5",
 )
 ```
@@ -98,7 +97,7 @@ smaller science prefix. Its size is tracked in the science plugins' lineage.
 - Scan `fres` must exactly match the science prefix of the group's `fres_requested`,
   including channel order. The per-scan calibration uses the actual dithered `fres` as
   its operating frequencies. Existing offline hit/noise/classification and
-  substrate algorithms are reused, with explicitly supplied SR3 templates.
+  substrate algorithms use the selected per-channel templates.
 - Metadata, scan contents and template contents enter processing lineage.
   Local paths are untracked so identical inputs can be relocated. Waveform
   bytes are not hashed; callers must not replace or extend a processed group.

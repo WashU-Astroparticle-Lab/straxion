@@ -12,7 +12,6 @@ import straxion
 st = straxion.qualiphide_thz_offline(
     input_folder="/data/completed_science_run",
     output_folder="/data/production",
-    config={"template_interp_folder": "/data/templates_for_this_science_run"},
 )
 
 for run_id in st.run_ids:
@@ -113,10 +112,10 @@ Maps must have finite, matching arrays for all detector channels, strictly
 increasing phase grids, and a common interval bracketing zero. Production does
 not fall back to per-scan calibration for missing or invalid channels.
 
-Template generation is separate: supply the run's prepared per-channel template
-folder. The low-level bundled template defaults remain available, so omitting
-this option still uses the bundled templates; straxion does not infer the correct
-science-run templates. The default template and all per-channel overrides are
+The default per-channel templates are the bundled SR5-DM set for channels 0–40.
+To reproduce earlier processing, pass the original folder in
+`config={"template_interp_folder": ...}`. The previous bundled set is in
+`straxion/msc/sr2_pt2_templates`. The default template and all per-channel overrides are
 content-hashed. An explicitly supplied nonexistent template directory is an error.
 Records and classification use the same pinned bundled-template identity from
 `straxion.processing_provenance`. If `template_content_sha256` is supplied, the
