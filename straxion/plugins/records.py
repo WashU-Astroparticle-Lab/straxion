@@ -464,61 +464,51 @@ class DxRecords(strax.Plugin):
             record_length = len(np.zeros(1, raw_records_dtype)[0]["data_i"])
 
         dtype = base_waveform_dtype()
-        dtype.append(
+        dtype.append((
+            (
+                "Waveform data of phase angle after baseline corrections",
+                "data_dtheta",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
+        dtype.append((
+            (
+                "Waveform data of df/f after baseline corrections",
+                "data_dx",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
+        dtype.append((
+            (
+                "Waveform data of df/f further smoothed by moving average",
+                "data_dx_moving_average",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
+        dtype.append((
+            (
+                "Waveform data of df/f further smoothed by pulse kernel",
+                "data_dx_convolved",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
+        dtype.append((
             (
                 (
-                    "Waveform data of phase angle after baseline corrections",
-                    "data_dtheta",
+                    "Waveform data of fractional IQ-loop radius change (dissipation "
+                    "direction), dr = radius/loop_radius - 1, baseline-corrected by "
+                    "subtracting its own record mean. Not truth-injected and not "
+                    "PCA-corrected (both apply only to data_dx)"
                 ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Waveform data of df/f after baseline corrections",
-                    "data_dx",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Waveform data of df/f further smoothed by moving average",
-                    "data_dx_moving_average",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Waveform data of df/f further smoothed by pulse kernel",
-                    "data_dx_convolved",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    (
-                        "Waveform data of fractional IQ-loop radius change (dissipation "
-                        "direction), dr = radius/loop_radius - 1, baseline-corrected by "
-                        "subtracting its own record mean. Not truth-injected and not "
-                        "PCA-corrected (both apply only to data_dx)"
-                    ),
-                    "data_dr",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
+                "data_dr",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
 
         return np.dtype(dtype)
 
@@ -965,7 +955,7 @@ class DxRecords(strax.Plugin):
             truth: Array of truth events
         """
         # Find truth events that match this record's channel and time range
-        matching_truth = truth[(truth["channel"] == record["channel"])]
+        matching_truth = truth[truth["channel"] == record["channel"]]
         ch = record["channel"]
 
         # If the template interpolation file for this channel exists, use it,
@@ -1226,36 +1216,30 @@ class PulseProcessing(strax.Plugin):
             record_length = len(np.zeros(1, raw_records_dtype)[0]["data_i"])
 
         dtype = base_waveform_dtype()
-        dtype.append(
+        dtype.append((
             (
-                (
-                    "Waveform data of phase angle (theta) after baseline corrections",
-                    "data_theta",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
-        dtype.append(
+                "Waveform data of phase angle (theta) after baseline corrections",
+                "data_theta",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
+        dtype.append((
             (
-                (
-                    "Waveform data of phase angle (theta) further smoothed by moving average",
-                    "data_theta_moving_average",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
-        dtype.append(
+                "Waveform data of phase angle (theta) further smoothed by moving average",
+                "data_theta_moving_average",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
+        dtype.append((
             (
-                (
-                    "Waveform data of phase angle (theta) further smoothed by pulse kernel",
-                    "data_theta_convolved",
-                ),
-                DATA_DTYPE,
-                record_length,
-            )
-        )
+                "Waveform data of phase angle (theta) further smoothed by pulse kernel",
+                "data_theta_convolved",
+            ),
+            DATA_DTYPE,
+            record_length,
+        ))
         dtype.append(
             (("Baseline of phase measurement approximated by a constant", "baseline"), DATA_DTYPE)
         )

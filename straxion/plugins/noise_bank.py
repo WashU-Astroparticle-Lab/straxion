@@ -48,76 +48,62 @@ class NoiseBank(strax.Plugin):
         dtype = base_waveform_dtype()
         self.noise_window_length = HIT_WINDOW_LENGTH_LEFT + HIT_WINDOW_LENGTH_RIGHT
 
-        dtype.append(
+        dtype.append((
+            (
+                "Noise waveform of df/f after baseline corrections",
+                "data_dx",
+            ),
+            DATA_DTYPE,
+            self.noise_window_length,
+        ))
+        dtype.append((
             (
                 (
-                    "Noise waveform of df/f after baseline corrections",
-                    "data_dx",
+                    "Noise waveform of dx=df/f0 further smoothed by moving average, "
+                    "aligned at the maximum of the dx=df/f0 waveform."
                 ),
-                DATA_DTYPE,
-                self.noise_window_length,
-            )
-        )
-        dtype.append(
+                "data_dx_moving_average",
+            ),
+            DATA_DTYPE,
+            self.noise_window_length,
+        ))
+        dtype.append((
             (
-                (
-                    (
-                        "Noise waveform of dx=df/f0 further smoothed by moving average, "
-                        "aligned at the maximum of the dx=df/f0 waveform."
-                    ),
-                    "data_dx_moving_average",
-                ),
-                DATA_DTYPE,
-                self.noise_window_length,
-            )
-        )
-        dtype.append(
+                "Noise waveform of dx=df/f0 further smoothed by pulse kernel, "
+                "aligned at the maximum of the dx=df/f0 waveform.",
+                "data_dx_convolved",
+            ),
+            DATA_DTYPE,
+            self.noise_window_length,
+        ))
+        dtype.append((
             (
-                (
-                    "Noise waveform of dx=df/f0 further smoothed by pulse kernel, "
-                    "aligned at the maximum of the dx=df/f0 waveform.",
-                    "data_dx_convolved",
-                ),
-                DATA_DTYPE,
-                self.noise_window_length,
-            )
-        )
-        dtype.append(
+                "Hit finding threshold in unit of dx=df/f0 for kernel convolved signal.",
+                "hit_threshold",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    "Hit finding threshold in unit of dx=df/f0 for kernel convolved signal.",
-                    "hit_threshold",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                ("Maximum amplitude of the dx noise waveform",),
+                "amplitude",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    ("Maximum amplitude of the dx noise waveform",),
-                    "amplitude",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "Maximum amplitude of the dx noise waveform smoothed by moving average",
+                "amplitude_moving_average",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    "Maximum amplitude of the dx noise waveform smoothed by moving average",
-                    "amplitude_moving_average",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Maximum amplitude of the dx noise waveform smoothed by pulse kernel",
-                    "amplitude_convolved",
-                ),
-                DATA_DTYPE,
-            )
-        )
+                "Maximum amplitude of the dx noise waveform smoothed by pulse kernel",
+                "amplitude_convolved",
+            ),
+            DATA_DTYPE,
+        ))
         return dtype + [("record_time", "i8"), ("record_endtime", "i8")]
 
     def setup(self):

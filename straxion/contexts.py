@@ -220,18 +220,16 @@ def _sr5_context(
         calibration_mode=mode,
         **{**common_options, **kwargs},
     )
-    st.register(
-        [
-            SR5RawRecords,
-            records_class,
-            straxion.plugins.hits.DxHits,
-            straxion.plugins.hit_classification.DxHitClassification,
-            straxion.plugins.substrate_events.SubstrateEvents,
-            straxion.plugins.noise_bank.NoiseBank,
-            SR5Truth,
-            straxion.plugins.match.Match,
-        ]
-    )
+    st.register([
+        SR5RawRecords,
+        records_class,
+        straxion.plugins.hits.DxHits,
+        straxion.plugins.hit_classification.DxHitClassification,
+        straxion.plugins.substrate_events.SubstrateEvents,
+        straxion.plugins.noise_bank.NoiseBank,
+        SR5Truth,
+        straxion.plugins.match.Match,
+    ])
     st.storage = [strax.DataDirectory(str(output_folder))]
     return st
 

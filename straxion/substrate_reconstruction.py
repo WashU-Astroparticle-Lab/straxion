@@ -103,22 +103,20 @@ def prompt_groups(hits, mask, *, basis="ma", gap_ns=1_000_000, min_hits=5):
             bright = np.argmax(amp)
             counts = np.unique(hits["channel"][indices], return_counts=True)[1]
             gid = hashlib.sha256(b"|".join(sorted(ids[indices]))).hexdigest().encode()
-            groups.append(
-                (
-                    gid,
-                    times[selected[0]],
-                    times[selected[-1]],
-                    times[selected[bright]],
-                    ids[indices[bright]],
-                    len(indices),
-                    len(counts),
-                    np.sum(counts > 1),
-                    counts.max(),
-                    len(indices) >= min_hits,
-                    key[0],
-                    key[1],
-                )
-            )
+            groups.append((
+                gid,
+                times[selected[0]],
+                times[selected[-1]],
+                times[selected[bright]],
+                ids[indices[bright]],
+                len(indices),
+                len(counts),
+                np.sum(counts > 1),
+                counts.max(),
+                len(indices) >= min_hits,
+                key[0],
+                key[1],
+            ))
             members.extend((gid, ids[i], i) for i in indices)
     return np.array(groups, dtype=GROUP_DTYPE), np.array(members, dtype=MEMBER_DTYPE)
 
