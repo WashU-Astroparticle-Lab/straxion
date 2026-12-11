@@ -40,6 +40,6 @@ The test pipeline in `tests/` is built based on synthesized data contained in th
 
 The default `is_photon_candidate` flag matches the nominal-background analysis:
 clean waveform flags, at most three record-threshold coincident spikes,
-0.7 < kappa < 2.5 ms, and `best_chi2 > 0.8`. Kappa is converted from samples
+0.5 < kappa < 2.5 ms, and `best_chi2 > 0.8`. Kappa is converted from samples
 using the configured sampling frequency. See [the selection contract](docs/PEAK_CONTRACT.md#groups-events-and-comparison-modes)
 for tracked cut options, the explicit peak-coincidence alternative, and cache migration.

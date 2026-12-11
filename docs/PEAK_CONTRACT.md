@@ -99,7 +99,7 @@ With the defaults it requires all of:
 
 - Not a symmetric spike, not truncated, and a finite kappa fit.
 - `n_spikes_coinciding <= 3` (inclusive `max_spike_coincidence=3`).
-- `0.7 < kappa / fs * 1000 < 2.5` milliseconds.
+- `0.5 < kappa / fs * 1000 < 2.5` milliseconds.
 - `best_chi2 > 0.8`. This is deliberately a **lower** bound.
 
 The three shape-cut options are `photon_kappa_min_ms`, `photon_kappa_max_ms`,
@@ -135,10 +135,11 @@ accepted = (
 # is_photon_candidate == accepted
 ```
 
-Strax tracks `max_spike_coincidence` in the classification lineage. The tighter
-default changes the classification key while preserving the upstream hits key.
-Regenerate classifications to obtain the new flags. Previously exported arrays
-remain unchanged. Set `max_spike_coincidence=4` to reproduce the previous cut.
+Strax tracks both `max_spike_coincidence` and `photon_kappa_min_ms` in the
+classification lineage. Changing either option changes the classification key
+while preserving the upstream hits key. Regenerate classifications to obtain
+the new flags. Previously exported arrays remain unchanged. To reproduce the
+earlier selection, set `max_spike_coincidence=4` and `photon_kappa_min_ms=0.7`.
 
 `substrate_seed_coincidence="hit_peaks"` is the new seed default. It uses MA
 `hit_coincidence_channels >= substrate_min_peak_channels` (default 5), retains
