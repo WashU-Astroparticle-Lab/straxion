@@ -45,8 +45,7 @@ NOISE_PSD_38kHz = np.load(Path(__file__).parent / "msc" / "noise_psd_38kHz.npy")
 DEFAULT_TEMPLATE_INTERP_PATH = str(Path(__file__).parent / "msc" / "template_interp.pkl")
 TEMPLATE_INTERP_FOLDER = str(Path(__file__).parent / "msc" / "sr2_pt2_templates")
 
-SR5_DM_V1_TEMPLATE_FOLDER = str(Path(__file__).parent / "msc" / "sr5_dm_template_interps")
-SR5_DM_TEMPLATE_FOLDER = str(Path(__file__).parent / "msc" / "sr5_dm_v2_template_interps")
+SR5_DM_TEMPLATE_FOLDER = str(Path(__file__).parent / "msc" / "sr5_dm_template_interps")
 
 # QUALIPHIDE mirror channels (peripheral KIDs excluded from physics analysis).
 MIRROR_CHANNELS = (1, 16, 27, 36)

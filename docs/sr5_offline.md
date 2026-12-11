@@ -53,15 +53,15 @@ channel, the calibration selected photon candidates with
 using that channel’s noise spectrum, and normalized the median pulse to a
 peak of 1.54 × 10⁻⁶ in dx, the nominal 25 µm photon response.
 
-Both banks use that peak at unit amplitude. The shared injection code uses
+The shared injection code uses
 `PHOTON_25um_meV` (49.62 meV) for a unit pulse. The SR5-DM template selection
 and the default substrate-event conversion of `best_aOF` use 49.64 meV per
 unit. Keep these conventions fixed when comparing v1 and v2. Equal peak
 heights can yield different fitted amplitudes because the filter uses the
 whole pulse window.
 
-Reuse the frozen phase reference and each acquisition’s original scan files
-when switching banks. The template content hash changes the strax keys from
-`records` onward. To reproduce the original offline v1 processing, pass
-`template_interp_folder=straxion.SR5_DM_V1_TEMPLATE_FOLDER` to
-`qualiphide_sr5_offline`. The online context takes its template folder explicitly.
+The regenerated files replace the previous templates in
+`straxion/msc/sr5_dm_template_interps`. Reuse the frozen phase reference and
+each acquisition’s original scan files for reprocessing. The new template
+content hash changes strax keys from `records` onward. The online context
+takes its template folder explicitly.
