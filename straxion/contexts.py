@@ -5,8 +5,8 @@ import straxion
 from pathlib import Path
 from .calibration import file_sha256, prepare_offline_calibration
 from .offline import OfflineContext
-from .constants import SR5_DM_TEMPLATE_FOLDER
-from .processing_provenance import SR5_DM_TEMPLATE_SHA256
+from .constants import SR5_DM_TEMPLATE_FOLDER, SR5_DM_V1_TEMPLATE_FOLDER
+from .processing_provenance import SR5_DM_TEMPLATE_SHA256, SR5_DM_V1_TEMPLATE_SHA256
 from .sr5 import SR5Context, SR5OfflineContext
 from .processor.sr5 import SR5RawRecords, SR5DxRecords, SR5OfflineRecords, SR5Truth
 
@@ -175,13 +175,16 @@ def qualiphide_sr5_offline(
 
     Prepare reference_path once with prepare_sr5_dm_reference. Supply the five
     scan files for this acquisition. By default records and classification use
-    the packaged SR5-DM per-channel templates.
+    the v2 templates regenerated from offline v1. To reproduce v1, pass
+    template_interp_folder=straxion.SR5_DM_V1_TEMPLATE_FOLDER.
     """
     cfg = dict(config or {})
-    if Path(template_interp_folder).resolve() == Path(SR5_DM_TEMPLATE_FOLDER).resolve() and (
-        "template_interp_path" not in cfg
-    ):
-        cfg.setdefault("template_content_sha256", SR5_DM_TEMPLATE_SHA256)
+    if "template_interp_path" not in cfg:
+        folder = Path(template_interp_folder).resolve()
+        if folder == Path(SR5_DM_TEMPLATE_FOLDER).resolve():
+            cfg.setdefault("template_content_sha256", SR5_DM_TEMPLATE_SHA256)
+        elif folder == Path(SR5_DM_V1_TEMPLATE_FOLDER).resolve():
+            cfg.setdefault("template_content_sha256", SR5_DM_V1_TEMPLATE_SHA256)
     reference = Path(reference_path).resolve()
     cfg["sr5_reference_path"] = str(reference)
     cfg.setdefault("sr5_reference_sha256", file_sha256(reference))

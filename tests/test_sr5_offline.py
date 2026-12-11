@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 import straxion
-from straxion.constants import SR5_DM_TEMPLATE_FOLDER
-from straxion.processing_provenance import SR5_DM_TEMPLATE_SHA256
+from straxion.constants import SR5_DM_TEMPLATE_FOLDER, SR5_DM_V1_TEMPLATE_FOLDER
+from straxion.processing_provenance import SR5_DM_TEMPLATE_SHA256, SR5_DM_V1_TEMPLATE_SHA256
 from straxion.processor.sr5 import SR5DxRecords
 from tests.test_offline_calibration import write_scan
 from tests.test_sr5 import make_acquisition
@@ -127,3 +127,26 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
     assert len(records.i_model_vals) == len(records.interp_x_data) == 1
     assert counts.shape[1] == 3
     assert ctx.get_array("100", "records", progress_bar=False)["channel"].tolist() == [0]
+
+
+def test_sr5_template_versions(production, tmp_path):
+    _, v2, reference = production
+    v1 = straxion.qualiphide_sr5_offline(
+        group_path=v2.config["sr5_group_path"],
+        scan_files=v2.config["sr5_scan_files"],
+        reference_path=reference,
+        output_folder=tmp_path / "offline",
+        template_interp_folder=SR5_DM_V1_TEMPLATE_FOLDER,
+        config={"channel_map": v2.config["channel_map"]},
+    )
+    for ctx, digest in ((v1, SR5_DM_V1_TEMPLATE_SHA256), (v2, SR5_DM_TEMPLATE_SHA256)):
+        for target in ("records", "hit_classification"):
+            plugin = ctx.get_single_plugin("100", target)
+            assert plugin.config["template_content_sha256"] == digest
+            folder = Path(plugin.config["template_interp_folder"])
+            assert {p.name for p in folder.glob("*.pkl")} == {
+                f"ch{ch}_template_interp.pkl" for ch in range(41)
+            }
+    assert str(v1.key_for("100", "raw_records")) == str(v2.key_for("100", "raw_records"))
+    for target in ("records", "hits", "noises", "hit_classification", "substrate_events"):
+        assert str(v1.key_for("100", target)) != str(v2.key_for("100", target))

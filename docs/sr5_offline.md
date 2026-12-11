@@ -43,8 +43,18 @@ existing SR5 chain. An operating point outside the reference raises an error.
 A record with samples beyond the shared phase range carries `dx_extrapolated=True`;
 those samples use the records interpolator's linear extrapolation.
 
-The offline default is the bundled set of 41 SR5-DM templates, used for pulse
-injection and classification. Online processing retains its explicit template
-selection. Reference, assigned scan, acquisition metadata and template content
-enter the calibrated-record lineage. To select a different set of scans, prepare
-a new reference file. Its NPZ includes the contributing timestamps and digests.
+## Pulse templates
+
+Starting with straxion 0.5.0, `qualiphide_sr5_offline` uses the v2 SR5-DM
+templates for pulse injection and hit classification. These 41 templates come
+from 8,165 unsalted offline v1 runs across 137 correction sets. For each
+channel, the calibration selected photon candidates with
+`45 < 49.64 * best_aOF < 60` meV, aligned the pulses over ten iterations
+using that channel’s noise spectrum, and normalized the median pulse to a
+peak of 1.54 × 10⁻⁶ in dx.
+
+Reuse the frozen phase reference and each acquisition’s original scan files
+when switching banks. The template content hash changes the strax keys from
+`records` onward. To reproduce the original offline v1 processing, pass
+`template_interp_folder=straxion.SR5_DM_V1_TEMPLATE_FOLDER` to
+`qualiphide_sr5_offline`. The online context takes its template folder explicitly.
