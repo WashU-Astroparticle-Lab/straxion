@@ -51,7 +51,14 @@ from 8,165 unsalted offline v1 runs across 137 correction sets. For each
 channel, the calibration selected photon candidates with
 `45 < 49.64 * best_aOF < 60` meV, aligned the pulses over ten iterations
 using that channel’s noise spectrum, and normalized the median pulse to a
-peak of 1.54 × 10⁻⁶ in dx.
+peak of 1.54 × 10⁻⁶ in dx, the nominal 25 µm photon response.
+
+Both banks use that peak at unit amplitude. The shared injection code uses
+`PHOTON_25um_meV` (49.62 meV) for a unit pulse. The SR5-DM template selection
+and the default substrate-event conversion of `best_aOF` use 49.64 meV per
+unit. Keep these conventions fixed when comparing v1 and v2. Equal peak
+heights can yield different fitted amplitudes because the filter uses the
+whole pulse window.
 
 Reuse the frozen phase reference and each acquisition’s original scan files
 when switching banks. The template content hash changes the strax keys from

@@ -129,7 +129,8 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
     assert ctx.get_array("100", "records", progress_bar=False)["channel"].tolist() == [0]
 
 
-def test_sr5_template_versions(production, tmp_path):
+@pytest.fixture
+def template_contexts(production, tmp_path):
     _, v2, reference = production
     v1 = straxion.qualiphide_sr5_offline(
         group_path=v2.config["sr5_group_path"],
@@ -139,6 +140,11 @@ def test_sr5_template_versions(production, tmp_path):
         template_interp_folder=SR5_DM_V1_TEMPLATE_FOLDER,
         config={"channel_map": v2.config["channel_map"]},
     )
+    return v1, v2
+
+
+def test_sr5_template_versions(template_contexts):
+    v1, v2 = template_contexts
     for ctx, digest in ((v1, SR5_DM_V1_TEMPLATE_SHA256), (v2, SR5_DM_TEMPLATE_SHA256)):
         for target in ("records", "hit_classification"):
             plugin = ctx.get_single_plugin("100", target)
@@ -150,3 +156,31 @@ def test_sr5_template_versions(production, tmp_path):
     assert str(v1.key_for("100", "raw_records")) == str(v2.key_for("100", "raw_records"))
     for target in ("records", "hits", "noises", "hit_classification", "substrate_events"):
         assert str(v1.key_for("100", target)) != str(v2.key_for("100", target))
+
+
+@pytest.mark.parametrize("index", [0, 1], ids=["v1", "v2"])
+def test_sr5_unit_template_peak(template_contexts, index):
+    ctx = template_contexts[index]
+    records = ctx.get_single_plugin("100", "records")
+    fit = ctx.get_single_plugin("100", "hit_classification")
+    waveform = np.zeros(straxion.HIT_WINDOW_LENGTH_LEFT + straxion.HIT_WINDOW_LENGTH_RIGHT)
+    for ch in range(41):
+        interp = fit.At_interp_dict[ch]
+        t_max = fit.t_max_dict[ch]
+        window = fit.modify_template(
+            waveform,
+            fit.dt_exact / straxion.SECOND_TO_NANOSECOND,
+            0,
+            At_interp=interp,
+            t_max_seconds=t_max,
+            apply_window=True,
+            of_window_left=fit.of_window_left,
+            of_window_right=fit.of_window_right,
+        )
+        peaks = (
+            interp.y.max(),
+            interp(t_max),
+            window.max(),
+            records.interpolated_template_dict[ch].max(),
+        )
+        np.testing.assert_allclose(peaks, 1.54e-6, rtol=1e-12, atol=0, err_msg=f"channel {ch}")
