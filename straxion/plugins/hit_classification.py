@@ -168,7 +168,7 @@ def _profile_fit_numba(x, amplitude, center, kappa):
     strax.Option(
         "photon_kappa_min_ms",
         type=float,
-        default=0.7,
+        default=0.5,
         track=True,
         help="Exclusive lower bound on fitted photon kappa in milliseconds.",
     ),

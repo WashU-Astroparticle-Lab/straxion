@@ -35,9 +35,8 @@ def rows(n=1):
         ("n_spikes_coinciding", 4, False),
         ("n_spikes_coinciding", 5, False),
         ("kappa", 0.4 * 38, False),
-        # This float32 sample value converts to exactly float32(0.7) ms.
-        ("kappa", np.nextafter(np.float32(0.7 * 38), np.float32(-np.inf)), False),
-        ("kappa", 0.701 * 38, True),
+        ("kappa", 0.5 * 38, False),
+        ("kappa", 0.501 * 38, True),
         ("kappa", 2.499 * 38, True),
         ("kappa", 2.5 * 38, False),
         ("kappa", np.nan, False),
@@ -64,6 +63,15 @@ def test_previous_spike_cut_can_be_restored():
     classifier(max_spike_coincidence=4).compute_photon_selection(data, data)
     np.testing.assert_array_equal(data["is_coincident_with_spikes"], [False, False, True])
     np.testing.assert_array_equal(data["is_photon_candidate"], [True, True, False])
+
+
+def test_previous_kappa_minimum_can_be_restored():
+    data = rows(2)
+    data["kappa"] = [0.6 * 38, 38]
+    classifier().compute_photon_selection(data, data)
+    np.testing.assert_array_equal(data["is_photon_candidate"], [True, True])
+    classifier(photon_kappa_min_ms=0.7).compute_photon_selection(data, data)
+    np.testing.assert_array_equal(data["is_photon_candidate"], [False, True])
 
 
 def test_kappa_units_use_configured_sampling_frequency():
@@ -124,7 +132,7 @@ def test_invalid_selection_configuration(config):
 @pytest.mark.parametrize(
     "config",
     [
-        {"photon_kappa_min_ms": 0.8},
+        {"photon_kappa_min_ms": 0.7},
         {"photon_kappa_max_ms": 2.4},
         {"photon_min_best_chi2": 0.9},
         {"max_spike_coincidence": 4},
