@@ -161,9 +161,9 @@ def _profile_fit_numba(x, amplitude, center, kappa):
     strax.Option(
         "max_spike_coincidence",
         type=int,
-        default=4,
+        default=3,
         track=True,
-        help="Inclusive maximum record-threshold spike count for photon candidates (4 means < 5).",
+        help="Inclusive maximum record-threshold spike count for photon candidates.",
     ),
     strax.Option(
         "photon_kappa_min_ms",
