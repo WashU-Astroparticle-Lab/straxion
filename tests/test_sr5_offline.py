@@ -127,3 +127,31 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
     assert len(records.i_model_vals) == len(records.interp_x_data) == 1
     assert counts.shape[1] == 3
     assert ctx.get_array("100", "records", progress_bar=False)["channel"].tolist() == [0]
+
+
+def test_sr5_unit_template_peak(production):
+    _, ctx, _ = production
+    records = ctx.get_single_plugin("100", "records")
+    fit = ctx.get_single_plugin("100", "hit_classification")
+    assert set(records.interpolated_template_dict) == set(fit.At_interp_dict) == set(range(41))
+    waveform = np.zeros(straxion.HIT_WINDOW_LENGTH_LEFT + straxion.HIT_WINDOW_LENGTH_RIGHT)
+    for ch in range(41):
+        interp = fit.At_interp_dict[ch]
+        t_max = fit.t_max_dict[ch]
+        window = fit.modify_template(
+            waveform,
+            fit.dt_exact / straxion.SECOND_TO_NANOSECOND,
+            0,
+            At_interp=interp,
+            t_max_seconds=t_max,
+            apply_window=True,
+            of_window_left=fit.of_window_left,
+            of_window_right=fit.of_window_right,
+        )
+        peaks = (
+            interp.y.max(),
+            interp(t_max),
+            window.max(),
+            records.interpolated_template_dict[ch].max(),
+        )
+        np.testing.assert_allclose(peaks, 1.54e-6, rtol=1e-12, atol=0, err_msg=f"channel {ch}")
