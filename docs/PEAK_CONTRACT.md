@@ -98,7 +98,7 @@ from `SubstrateEvents.reconstruct` and exported for alternate local scans.
 With the defaults it requires all of:
 
 - Not a symmetric spike, not truncated, and a finite kappa fit.
-- `n_spikes_coinciding < 5` (inclusive `max_spike_coincidence=4`).
+- `n_spikes_coinciding <= 3` (inclusive `max_spike_coincidence=3`).
 - `0.7 < kappa / fs * 1000 < 2.5` milliseconds.
 - `best_chi2 > 0.8`. This is deliberately a **lower** bound.
 
@@ -135,11 +135,10 @@ accepted = (
 # is_photon_candidate == accepted
 ```
 
-The hits and classification plugin versions are bumped, so old cached products
-are not silently reused. Regenerate classifications to obtain the new flag;
-previously exported arrays are not rewritten. Amplitude, OF/shape estimators,
-and peak timing are unchanged. Default production now pays the additional cost
-of record-threshold coincidence in the hits stage.
+Strax tracks `max_spike_coincidence` in the classification lineage. The tighter
+default changes the classification key while preserving the upstream hits key.
+Regenerate classifications to obtain the new flags. Previously exported arrays
+remain unchanged. Set `max_spike_coincidence=4` to reproduce the previous cut.
 
 `substrate_seed_coincidence="hit_peaks"` is the new seed default. It uses MA
 `hit_coincidence_channels >= substrate_min_peak_channels` (default 5), retains
