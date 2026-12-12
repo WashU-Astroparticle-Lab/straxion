@@ -64,12 +64,10 @@ def prepare_sr5_dm_reference(scan_root, output_path, *, n_channels=41, n_grid=20
             raise ValueError(f"Scan changed during reference preparation: {stamp}")
         hashes.append(digest)
         operating_phases.append(p.thetas_at_fres)
-        tables.append(
-            [
-                (x + theta, f)
-                for x, theta, f in zip(p.interp_x_data, p.thetas_at_fres, p.interp_y_data)
-            ]
-        )
+        tables.append([
+            (x + theta, f)
+            for x, theta, f in zip(p.interp_x_data, p.thetas_at_fres, p.interp_y_data)
+        ])
 
     anchors = np.median(operating_phases, axis=0)
     for table in tables:

@@ -80,20 +80,16 @@ class QUALIPHIDETHzReader(strax.Plugin):
     def infer_dtype(self):
         """Data type for a waveform raw_record."""
         dtype = base_waveform_dtype()
-        dtype.append(
-            (
-                ("Waveform data of I in raw ADC counts", "data_i"),
-                DATA_DTYPE,
-                self.config["record_length"],
-            )
-        )
-        dtype.append(
-            (
-                ("Waveform data of Q in raw ADC counts", "data_q"),
-                DATA_DTYPE,
-                self.config["record_length"],
-            )
-        )
+        dtype.append((
+            ("Waveform data of I in raw ADC counts", "data_i"),
+            DATA_DTYPE,
+            self.config["record_length"],
+        ))
+        dtype.append((
+            ("Waveform data of Q in raw ADC counts", "data_q"),
+            DATA_DTYPE,
+            self.config["record_length"],
+        ))
         return dtype
 
     def setup(self):
@@ -251,20 +247,16 @@ class NX3LikeReader(strax.Plugin):
     def infer_dtype(self):
         """Data type for a waveform raw_record."""
         dtype = base_waveform_dtype()
-        dtype.append(
-            (
-                ("Waveform data of I in raw ADC counts", "data_i"),
-                DATA_DTYPE,
-                self.config["record_length"],
-            )
-        )
-        dtype.append(
-            (
-                ("Waveform data of Q in raw ADC counts", "data_q"),
-                DATA_DTYPE,
-                self.config["record_length"],
-            )
-        )
+        dtype.append((
+            ("Waveform data of I in raw ADC counts", "data_i"),
+            DATA_DTYPE,
+            self.config["record_length"],
+        ))
+        dtype.append((
+            ("Waveform data of Q in raw ADC counts", "data_q"),
+            DATA_DTYPE,
+            self.config["record_length"],
+        ))
         return dtype
 
     def setup(self):

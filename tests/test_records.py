@@ -632,12 +632,10 @@ class TestDxRecordsSetupMethods:
         class MockDeps:
             def dtype_for(self, name):
                 if name == "raw_records":
-                    return np.dtype(
-                        [
-                            ("data_i", np.float32, 1000),
-                            ("data_q", np.float32, 1000),
-                        ]
-                    )
+                    return np.dtype([
+                        ("data_i", np.float32, 1000),
+                        ("data_q", np.float32, 1000),
+                    ])
 
         self.dx_records.deps = {"raw_records": MockDeps()}
         self.dx_records.config["template_content_sha256"] = DxRecords.takes_config[
@@ -678,7 +676,7 @@ class TestDxRecordsSetupMethods:
         assert self.dx_records.dt_exact == expected_dt
 
         # Verify pca_n_components is set from config
-        assert self.dx_records.pca_n_components == (self.dx_records.config["pca_n_components"])
+        assert self.dx_records.pca_n_components == self.dx_records.config["pca_n_components"]
 
         # Verify interpolated_template properties
         assert len(self.dx_records.interpolated_template) == PULSE_TEMPLATE_LENGTH

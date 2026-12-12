@@ -33,13 +33,11 @@ class SR5RawRecords(QUALIPHIDETHzReader):
     """
 
     __version__ = "0.1.0"
-    takes_config = immutabledict(
-        {
-            key: value
-            for key, value in QUALIPHIDETHzReader.takes_config.items()
-            if key not in ("daq_input_dir", "fs", "record_length")
-        }
-    )
+    takes_config = immutabledict({
+        key: value
+        for key, value in QUALIPHIDETHzReader.takes_config.items()
+        if key not in ("daq_input_dir", "fs", "record_length")
+    })
 
     def infer_dtype(self):
         dtype = super().infer_dtype()
@@ -81,20 +79,18 @@ class SR5DxRecords(DxRecords):
     """Calibrate only the science prefix using explicitly supplied scan files."""
 
     __version__ = "0.2.0"
-    takes_config = immutabledict(
-        {
-            key: value
-            for key, value in DxRecords.takes_config.items()
-            if key not in (
-                "iq_finescan_dir",
-                "iq_widescan_dir",
-                "resonant_frequency_dir",
-                "iq_finescan_filename",
-                "iq_widescan_filename",
-                "resonant_frequency_filename",
-            )
-        }
-    )
+    takes_config = immutabledict({
+        key: value
+        for key, value in DxRecords.takes_config.items()
+        if key not in (
+            "iq_finescan_dir",
+            "iq_widescan_dir",
+            "resonant_frequency_dir",
+            "iq_finescan_filename",
+            "iq_widescan_filename",
+            "resonant_frequency_filename",
+        )
+    })
 
     def _load_correction_files(self):
         arrays = {

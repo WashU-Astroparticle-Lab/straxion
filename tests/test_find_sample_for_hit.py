@@ -8,15 +8,13 @@ DT_NS = 26_316  # ~38 kHz, close to qualiphide_thz_offline sampling.
 
 def _make_records(starts, length=1000, dt=DT_NS, channels=None):
     """Build a minimal records-like structured array for testing."""
-    dtype = np.dtype(
-        [
-            ("time", np.int64),
-            ("endtime", np.int64),
-            ("length", np.int32),
-            ("dt", np.int64),
-            ("channel", np.int16),
-        ]
-    )
+    dtype = np.dtype([
+        ("time", np.int64),
+        ("endtime", np.int64),
+        ("length", np.int32),
+        ("dt", np.int64),
+        ("channel", np.int16),
+    ])
     n = len(starts)
     if channels is None:
         channels = np.arange(n, dtype=np.int16)

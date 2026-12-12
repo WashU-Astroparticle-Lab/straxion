@@ -541,13 +541,11 @@ def test_substrate_skips_invalid_timing_without_aborting(basis, caplog):
     data["is_coincident_with_spikes"] = True
     data["is_symmetric_spike"] = False
     data["is_invalid_kappa"] = False
-    st.set_config(
-        {
-            "substrate_seed_coincidence": "record_threshold",
-            "substrate_time_basis": basis,
-            "substrate_min_hit_coincidence": 1,
-        }
-    )
+    st.set_config({
+        "substrate_seed_coincidence": "record_threshold",
+        "substrate_time_basis": basis,
+        "substrate_min_hit_coincidence": 1,
+    })
     plugin = st.get_single_plugin("run_A", "substrate_events")
     expected = plugin.compute(data[1:])
     data[f"peak_{basis}_valid"][0] = False
@@ -688,13 +686,11 @@ def test_export_effective_masks_reproduce_split_chain(tmp_path, monkeypatch):
     counts, _ = hit_coincidences(data)
     data["hit_coincidence"] = counts["n_hits"]
     data["hit_coincidence_channels"] = counts["n_channels"]
-    st.set_config(
-        {
-            "substrate_seed_coincidence": "record_threshold",
-            "substrate_coincidence_window_ms": 0.001,
-            "substrate_min_hit_coincidence": 1,
-        }
-    )
+    st.set_config({
+        "substrate_seed_coincidence": "record_threshold",
+        "substrate_coincidence_window_ms": 0.001,
+        "substrate_min_hit_coincidence": 1,
+    })
     st.register(SyntheticRecords)
     monkeypatch.setattr(st, "get_array", lambda run, target: data)
     destination = tmp_path / "export"

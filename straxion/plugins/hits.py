@@ -288,154 +288,128 @@ class DxHits(strax.Plugin):
         self.hit_waveform_length = HIT_WINDOW_LENGTH_LEFT + HIT_WINDOW_LENGTH_RIGHT
 
         dtype = base_waveform_dtype()
-        dtype.append(
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Width of the hit waveform (length above the hit threshold) "
-                            "in unit of samples."
-                        ),
+                        "Width of the hit waveform (length above the hit threshold) "
+                        "in unit of samples."
                     ),
-                    "width",
                 ),
-                INDEX_DTYPE,
-            )
-        )
-        dtype.append(
+                "width",
+            ),
+            INDEX_DTYPE,
+        ))
+        dtype.append((
             (
                 (
-                    (
-                        "Hit waveform of dx=df/f0 only after baseline corrections, "
-                        "aligned at the maximum of the dx=df/f0 waveform."
-                    ),
-                    "data_dx",
+                    "Hit waveform of dx=df/f0 only after baseline corrections, "
+                    "aligned at the maximum of the dx=df/f0 waveform."
                 ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
+                "data_dx",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
+            (
+                ("Maximum amplitude of the dx hit waveform",),
+                "amplitude",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
+            (
+                "Maximum amplitude of the dx hit waveform further smoothed by moving average",
+                "amplitude_moving_average",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
+            (
+                "Maximum amplitude of the dx hit waveform further smoothed by pulse kernel",
+                "amplitude_convolved",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
-                    ("Maximum amplitude of the dx hit waveform",),
-                    "amplitude",
+                    "Record index of the maximum amplitude of the dx hit waveform "
+                    "further smoothed by pulse kernel."
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_convolved_max_record_i",
+            ),
+            INDEX_DTYPE,
+        ))
+        dtype.append((
             (
                 (
-                    "Maximum amplitude of the dx hit waveform further smoothed by moving average",
-                    "amplitude_moving_average",
+                    "Record index of the maximum amplitude of the dx hit waveform "
+                    "further smoothed by moving average."
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_moving_average_max_record_i",
+            ),
+            INDEX_DTYPE,
+        ))
+        dtype.append((
+            (
+                "Record index of the maximum amplitude of the dx hit waveform.",
+                "amplitude_max_record_i",
+            ),
+            INDEX_DTYPE,
+        ))
+        dtype.append((
             (
                 (
-                    "Maximum amplitude of the dx hit waveform further smoothed by pulse kernel",
-                    "amplitude_convolved",
+                    "Hit waveform of dx=df/f0 further smoothed by moving average, "
+                    "aligned at the maximum of the dx=df/f0 waveform."
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "data_dx_moving_average",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
             (
                 (
-                    (
-                        "Record index of the maximum amplitude of the dx hit waveform "
-                        "further smoothed by pulse kernel."
-                    ),
-                    "amplitude_convolved_max_record_i",
+                    "Hit waveform of dx=df/f0 further smoothed by pulse kernel, "
+                    "aligned at the maximum of the dx=df/f0 waveform."
                 ),
-                INDEX_DTYPE,
-            )
-        )
-        dtype.append(
+                "data_dx_convolved",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
             (
                 (
-                    (
-                        "Record index of the maximum amplitude of the dx hit waveform "
-                        "further smoothed by moving average."
-                    ),
-                    "amplitude_moving_average_max_record_i",
+                    "Hit waveform of fractional IQ-loop radius change (dissipation "
+                    "direction), aligned at the maximum of the kernel-convolved dx "
+                    "waveform, zero-padded if truncated."
                 ),
-                INDEX_DTYPE,
-            )
-        )
-        dtype.append(
+                "data_dr",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
             (
                 (
-                    "Record index of the maximum amplitude of the dx hit waveform.",
-                    "amplitude_max_record_i",
+                    "Signed value of data_dr at the extremum of |data_dr| within "
+                    "the hit window (dissipation pulses may be negative-going)."
                 ),
-                INDEX_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_dr",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    (
-                        "Hit waveform of dx=df/f0 further smoothed by moving average, "
-                        "aligned at the maximum of the dx=df/f0 waveform."
-                    ),
-                    "data_dx_moving_average",
-                ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    (
-                        "Hit waveform of dx=df/f0 further smoothed by pulse kernel, "
-                        "aligned at the maximum of the dx=df/f0 waveform."
-                    ),
-                    "data_dx_convolved",
-                ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    (
-                        "Hit waveform of fractional IQ-loop radius change (dissipation "
-                        "direction), aligned at the maximum of the kernel-convolved dx "
-                        "waveform, zero-padded if truncated."
-                    ),
-                    "data_dr",
-                ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    (
-                        "Signed value of data_dr at the extremum of |data_dr| within "
-                        "the hit window (dissipation pulses may be negative-going)."
-                    ),
-                    "amplitude_dr",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Hit finding threshold in unit of dx=df/f0 for kernel convolved signal.",
-                    "hit_threshold",
-                ),
-                DATA_DTYPE,
-            )
-        )
+                "Hit finding threshold in unit of dx=df/f0 for kernel convolved signal.",
+                "hit_threshold",
+            ),
+            DATA_DTYPE,
+        ))
 
         return (
             dtype
@@ -936,240 +910,200 @@ class Hits(strax.Plugin):
         self.hit_waveform_length = HIT_WINDOW_LENGTH_LEFT + HIT_WINDOW_LENGTH_RIGHT
 
         dtype = base_waveform_dtype()
-        dtype.append(
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Width of the hit waveform (length above the hit threshold) "
-                            "in unit of samples."
-                        ),
+                        "Width of the hit waveform (length above the hit threshold) "
+                        "in unit of samples."
                     ),
-                    "width",
                 ),
-                INDEX_DTYPE,
-            )
-        )
-        dtype.append(
+                "width",
+            ),
+            INDEX_DTYPE,
+        ))
+        dtype.append((
+            (
+                (
+                    "Hit waveform of phase angle (theta) only after baseline corrections, "
+                    "aligned at the maximum of the moving averaged waveform."
+                ),
+                "data_theta",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
+            (
+                (
+                    "Hit waveform of phase angle (theta) further smoothed by moving average, "
+                    "aligned at the maximum of the moving averaged waveform."
+                ),
+                "data_theta_moving_average",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
+            (
+                (
+                    "Hit waveform of phase angle (theta) further smoothed by pulse kernel, "
+                    "aligned at the maximum of the moving averaged waveform."
+                ),
+                "data_theta_convolved",
+            ),
+            DATA_DTYPE,
+            self.hit_waveform_length,
+        ))
+        dtype.append((
+            (
+                "Hit finding threshold determined by signal statistics in unit of rad.",
+                "hit_threshold",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
+            ("Index of alignment point (the maximum) in the records", "aligned_at_records_i"),
+            INDEX_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        "Hit waveform of phase angle (theta) only after baseline corrections, "
-                        "aligned at the maximum of the moving averaged waveform."
+                        "Maximum amplitude of the convolved hit waveform (within the "
+                        "hit window) in unit of rad."
                     ),
-                    "data_theta",
                 ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
+                "amplitude_convolved_max",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        "Hit waveform of phase angle (theta) further smoothed by moving average, "
-                        "aligned at the maximum of the moving averaged waveform."
+                        "Minimum amplitude of the convolved hit waveform (within the "
+                        "hit window) in unit of rad."
                     ),
-                    "data_theta_moving_average",
                 ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
+                "amplitude_convolved_min",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        "Hit waveform of phase angle (theta) further smoothed by pulse kernel, "
-                        "aligned at the maximum of the moving averaged waveform."
+                        "Maximum amplitude of the convolved hit waveform (within the "
+                        "extended hit window) in unit of rad."
                     ),
-                    "data_theta_convolved",
                 ),
-                DATA_DTYPE,
-                self.hit_waveform_length,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Hit finding threshold determined by signal statistics in unit of rad.",
-                    "hit_threshold",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
-            (
-                ("Index of alignment point (the maximum) in the records", "aligned_at_records_i"),
-                INDEX_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_convolved_max_ext",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Maximum amplitude of the convolved hit waveform (within the "
-                            "hit window) in unit of rad."
-                        ),
+                        "Minimum amplitude of the convolved hit waveform (within the "
+                        "extended hit window) in unit of rad."
                     ),
-                    "amplitude_convolved_max",
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_convolved_min_ext",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Minimum amplitude of the convolved hit waveform (within the "
-                            "hit window) in unit of rad."
-                        ),
+                        "Maximum amplitude of the moving averaged hit waveform (within the "
+                        "hit window) in unit of rad."
                     ),
-                    "amplitude_convolved_min",
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_ma_max",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Maximum amplitude of the convolved hit waveform (within the "
-                            "extended hit window) in unit of rad."
-                        ),
+                        "Minimum amplitude of the moving averaged hit waveform (within the "
+                        "hit window) in unit of rad."
                     ),
-                    "amplitude_convolved_max_ext",
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_ma_min",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Minimum amplitude of the convolved hit waveform (within the "
-                            "extended hit window) in unit of rad."
-                        ),
+                        "Maximum amplitude of the moving averaged hit waveform (within the "
+                        "extended hit window) in unit of rad."
                     ),
-                    "amplitude_convolved_min_ext",
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_ma_max_ext",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
                 (
                     (
-                        (
-                            "Maximum amplitude of the moving averaged hit waveform (within the "
-                            "hit window) in unit of rad."
-                        ),
+                        "Minimum amplitude of the moving averaged hit waveform (within the "
+                        "extended hit window) in unit of rad."
                     ),
-                    "amplitude_ma_max",
                 ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "amplitude_ma_min_ext",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    (
-                        (
-                            "Minimum amplitude of the moving averaged hit waveform (within the "
-                            "hit window) in unit of rad."
-                        ),
-                    ),
-                    "amplitude_ma_min",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "Mean of the convolved signal in the record.",
+                "record_convolved_mean",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    (
-                        (
-                            "Maximum amplitude of the moving averaged hit waveform (within the "
-                            "extended hit window) in unit of rad."
-                        ),
-                    ),
-                    "amplitude_ma_max_ext",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "Standard deviation of the convolved signal in the record.",
+                "record_convolved_std",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    (
-                        (
-                            "Minimum amplitude of the moving averaged hit waveform (within the "
-                            "extended hit window) in unit of rad."
-                        ),
-                    ),
-                    "amplitude_ma_min_ext",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "Mean of the moving averaged signal in the record.",
+                "record_ma_mean",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    "Mean of the convolved signal in the record.",
-                    "record_convolved_mean",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "Standard deviation of the moving averaged signal in the record.",
+                "record_ma_std",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    "Standard deviation of the convolved signal in the record.",
-                    "record_convolved_std",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
+                "Mean of the raw signal in the record.",
+                "record_raw_mean",
+            ),
+            DATA_DTYPE,
+        ))
+        dtype.append((
             (
-                (
-                    "Mean of the moving averaged signal in the record.",
-                    "record_ma_mean",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Standard deviation of the moving averaged signal in the record.",
-                    "record_ma_std",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Mean of the raw signal in the record.",
-                    "record_raw_mean",
-                ),
-                DATA_DTYPE,
-            )
-        )
-        dtype.append(
-            (
-                (
-                    "Standard deviation of the raw signal in the record.",
-                    "record_raw_std",
-                ),
-                DATA_DTYPE,
-            )
-        )
+                "Standard deviation of the raw signal in the record.",
+                "record_raw_std",
+            ),
+            DATA_DTYPE,
+        ))
 
         return dtype
 
