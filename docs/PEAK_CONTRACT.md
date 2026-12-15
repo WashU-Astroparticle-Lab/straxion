@@ -101,10 +101,12 @@ With the defaults it requires all of:
 - `n_spikes_coinciding <= 3` (inclusive `max_spike_coincidence=3`).
 - `0.5 < kappa / fs * 1000 < 2.5` milliseconds.
 - `best_chi2 > 0.8`. This is deliberately a **lower** bound.
+- Finite amplitude estimates that pass the
+  [amplitude consistency cut](sr5_offline.md#amplitude-consistency-cut).
 
 The three shape-cut options are `photon_kappa_min_ms`, `photon_kappa_max_ms`,
 and `photon_min_best_chi2`; their bounds are exclusive and tracked in lineage.
-This is an event-level selection: there is no channel exclusion, energy cut,
+This is an event-level selection: there is no channel exclusion, fixed energy window,
 or intact-window requirement. The separate exponential `tau` fit is not used.
 
 `classification_coincidence_mode="legacy_record"` is the default, with
@@ -139,15 +141,14 @@ if config["photon_amplitude_consistency"]:
 # is_photon_candidate == accepted
 ```
 
-The optional [SR5 amplitude consistency cut](sr5_offline.md#optional-amplitude-consistency-cut)
-defaults to off. Enabling it changes the photon flag in either coincidence
-mode and leaves the coincidence and substrate seed definitions unchanged.
+The amplitude consistency cut defaults to on in both coincidence modes.
+Set `photon_amplitude_consistency=False` to recover the previous photon selection.
 
 Strax tracks both `max_spike_coincidence` and `photon_kappa_min_ms` in the
 classification lineage. Changing either option changes the classification key
 while preserving the upstream hits key. Regenerate classifications to obtain
-the new flags. Previously exported arrays remain unchanged. To reproduce the
-earlier selection, set `max_spike_coincidence=4` and `photon_kappa_min_ms=0.7`.
+the new flags. Previously exported arrays remain unchanged. To restore the
+older thresholds, also set `max_spike_coincidence=4` and `photon_kappa_min_ms=0.7`.
 
 `substrate_seed_coincidence="hit_peaks"` is the new seed default. It uses MA
 `hit_coincidence_channels >= substrate_min_peak_channels` (default 5), retains

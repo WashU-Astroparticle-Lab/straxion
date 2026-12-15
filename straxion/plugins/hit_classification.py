@@ -203,7 +203,7 @@ def _profile_fit_numba(x, amplitude, center, kappa):
     strax.Option(
         "photon_amplitude_consistency",
         type=bool,
-        default=False,
+        default=True,
         track=True,
         help="Require SR5 moving-average and optimal-filter amplitudes to be consistent.",
     ),

@@ -43,14 +43,13 @@ existing SR5 chain. An operating point outside the reference raises an error.
 A record with samples beyond the shared phase range carries `dx_extrapolated=True`;
 those samples use the records interpolator's linear extrapolation.
 
-## Optional amplitude consistency cut
+## Amplitude consistency cut
 
-Pass `config={"photon_amplitude_consistency": True}` to
-`qualiphide_sr5_offline` to reject photon candidates with an unusually large
-moving-average peak compared with their optimal-filter estimate. The default
-is `False` to preserve the offline v2 event selection. The option applies to
-every channel in both coincidence modes. It changes classification and match
-lineage while leaving upstream hits intact.
+`DxHitClassification` rejects photon candidates with unusually large moving-average
+peaks by default, for every channel in both coincidence modes. To restore the
+previous SR5 offline v2 selection, pass `config={"photon_amplitude_consistency": False}`
+to `qualiphide_sr5_offline`. Changing the option changes the classification,
+match and substrate event keys. The hits and noise keys stay the same.
 
 For the nominal SR5 moving average (three samples), define both quantities in
 meV using the analysis convention of 49.64 meV per template unit. This leaves

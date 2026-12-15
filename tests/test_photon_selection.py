@@ -66,15 +66,16 @@ def test_amplitude_boundaries():
 
 
 @pytest.mark.parametrize("mode", ["legacy_record", "hit_peaks"])
-def test_optional_amplitude_cut(mode):
+def test_default_amplitude_cut_and_legacy_override(mode):
     data = rows(5)
     data["channel"] = [13, 0, 13, 23, 40]
     data["amplitude_moving_average"] = np.array([60, 60, 30, 70, 20]) * 1.54e-6 / 49.64
     data["best_aOF"] = np.array([15, 15, 10, 40, 15]) / 49.64
     data["is_truncated_hit"][-1] = True
-    classifier(classification_coincidence_mode=mode).compute_photon_selection(data, data)
+    legacy = classifier(classification_coincidence_mode=mode, photon_amplitude_consistency=False)
+    legacy.compute_photon_selection(data, data)
     np.testing.assert_array_equal(data["is_photon_candidate"], [True, True, True, True, False])
-    plugin = classifier(classification_coincidence_mode=mode, photon_amplitude_consistency=True)
+    plugin = classifier(classification_coincidence_mode=mode)
     plugin.compute_photon_selection(data, data)
     np.testing.assert_array_equal(data["is_photon_candidate"], [False, False, True, True, False])
     plugin.compute_photon_selection(data[:0], data[:0])
@@ -160,7 +161,7 @@ def test_invalid_selection_configuration(config):
         {"photon_kappa_min_ms": 0.7},
         {"photon_kappa_max_ms": 2.4},
         {"photon_min_best_chi2": 0.9},
-        {"photon_amplitude_consistency": True},
+        {"photon_amplitude_consistency": False},
         {"max_spike_coincidence": 4},
         {"classification_coincidence_mode": "hit_peaks"},
         {"compute_legacy_spike_coincidence": False},

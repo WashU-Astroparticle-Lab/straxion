@@ -131,11 +131,13 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
 
 def test_amplitude_consistency_lineage(production):
     _, ctx, _ = production
-    enabled = ctx.new_context(config={"photon_amplitude_consistency": True})
+    previous = ctx.new_context(config={"photon_amplitude_consistency": False})
+    plugin = ctx.get_single_plugin("100", "hit_classification")
+    assert plugin.config["photon_amplitude_consistency"] is True
     for target in ("records", "hits", "noises"):
-        assert str(ctx.key_for("100", target)) == str(enabled.key_for("100", target))
-    for target in ("hit_classification", "match"):
-        assert str(ctx.key_for("100", target)) != str(enabled.key_for("100", target))
+        assert str(ctx.key_for("100", target)) == str(previous.key_for("100", target))
+    for target in ("hit_classification", "match", "substrate_events"):
+        assert str(ctx.key_for("100", target)) != str(previous.key_for("100", target))
 
 
 def test_sr5_unit_template_peak(production):
