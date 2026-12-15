@@ -43,6 +43,38 @@ existing SR5 chain. An operating point outside the reference raises an error.
 A record with samples beyond the shared phase range carries `dx_extrapolated=True`;
 those samples use the records interpolator's linear extrapolation.
 
+## Optional amplitude consistency cut
+
+Pass `config={"photon_amplitude_consistency": True}` to
+`qualiphide_sr5_offline` to reject photon candidates with an unusually large
+moving-average peak compared with their optimal-filter estimate. The default
+is `False` to preserve the offline v2 event selection. The option applies to
+every channel in both coincidence modes. It changes classification and match
+lineage while leaving upstream hits intact.
+
+For the nominal SR5 moving average (three samples), define both quantities in
+meV using the analysis convention of 49.64 meV per template unit. This leaves
+the 49.62 meV simulation calibration unchanged.
+
+```python
+ma = hits["amplitude_moving_average"].astype(float) * (49.64 / 1.54e-6)
+of = hits["best_aOF"].astype(float) * 49.64
+reject = (ma - of > 25.0) & (ma > 2.0 * of)
+```
+
+Equality on either boundary passes. Nonfinite estimates fail. To apply the
+same cut to an existing classification array without changing stored flags:
+
+```python
+accepted = hits["is_photon_candidate"] & straxion.photon_amplitude_consistent(
+    hits["amplitude_moving_average"], hits["best_aOF"]
+)
+```
+
+The cut has no upper energy gate. Check acceptance separately outside the
+7–70 meV reconstructed energy range used for the SR5 injection study. Use
+the same selection for data, efficiency and the background model.
+
 ## Pulse templates
 
 Starting with straxion 0.5.0, `qualiphide_sr5_offline` uses the v2 SR5-DM

@@ -129,6 +129,15 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
     assert ctx.get_array("100", "records", progress_bar=False)["channel"].tolist() == [0]
 
 
+def test_amplitude_consistency_lineage(production):
+    _, ctx, _ = production
+    enabled = ctx.new_context(config={"photon_amplitude_consistency": True})
+    for target in ("records", "hits", "noises"):
+        assert str(ctx.key_for("100", target)) == str(enabled.key_for("100", target))
+    for target in ("hit_classification", "match"):
+        assert str(ctx.key_for("100", target)) != str(enabled.key_for("100", target))
+
+
 def test_sr5_unit_template_peak(production):
     _, ctx, _ = production
     records = ctx.get_single_plugin("100", "records")

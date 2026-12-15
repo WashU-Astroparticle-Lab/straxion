@@ -132,8 +132,16 @@ accepted = (
     & (kappa_ms < config["photon_kappa_max_ms"])
     & (hits["best_chi2"] > config["photon_min_best_chi2"])
 )
+if config["photon_amplitude_consistency"]:
+    accepted &= straxion.photon_amplitude_consistent(
+        hits["amplitude_moving_average"], hits["best_aOF"]
+    )
 # is_photon_candidate == accepted
 ```
+
+The optional [SR5 amplitude consistency cut](sr5_offline.md#optional-amplitude-consistency-cut)
+defaults to off. Enabling it changes the photon flag in either coincidence
+mode and leaves the coincidence and substrate seed definitions unchanged.
 
 Strax tracks both `max_spike_coincidence` and `photon_kappa_min_ms` in the
 classification lineage. Changing either option changes the classification key
