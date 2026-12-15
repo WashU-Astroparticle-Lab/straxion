@@ -518,6 +518,8 @@ def test_invalid_ma_cannot_pass_photon_selection(monkeypatch):
     def benign_fit(out, *args):
         out["kappa"] = 38
         out["best_chi2"] = 1
+        # Keep the fitted amplitude consistent so this test isolates MA timing.
+        out["best_aOF"] = out["amplitude_moving_average"] / 1.54e-6
 
     monkeypatch.setattr(plugin, "compute_optimal_filter_parameters", benign_fit)
     h["hit_coincidence"] = 1

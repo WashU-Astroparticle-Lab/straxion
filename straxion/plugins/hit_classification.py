@@ -11,6 +11,7 @@ from straxion.constants import (
     HIT_WINDOW_LENGTH_RIGHT,
     DATA_DTYPE,
     NOISE_PSD_38kHz,
+    PHOTON_25um_DX,
     DEFAULT_TEMPLATE_INTERP_PATH,
     TEMPLATE_INTERP_FOLDER,
     INDEX_DTYPE,
@@ -21,6 +22,19 @@ from .hits import DxHits
 from straxion.hit_metadata import TIMING_DTYPE, ESTIMATOR_DTYPE, psd_digest, timing_dtype
 
 export, __all__ = strax.exporter()
+
+
+@export
+def photon_amplitude_consistent(amplitude_moving_average, best_aOF):
+    """Return the SR5 amplitude consistency mask for live or archived hits.
+
+    The moving-average peak is in dx and best_aOF is dimensionless. Use the
+    SR5 analysis convention of 49.64 meV per template unit for both estimates.
+    Equality on either boundary passes. Nonfinite estimates fail.
+    """
+    ma = np.asarray(amplitude_moving_average, dtype=np.float64) * (49.64 / PHOTON_25um_DX)
+    of = np.asarray(best_aOF, dtype=np.float64) * 49.64
+    return np.isfinite(ma) & np.isfinite(of) & ((ma <= 2 * of) | (ma <= of + 25.0))
 
 
 # =============================================================================
@@ -185,6 +199,13 @@ def _profile_fit_numba(x, amplitude, center, kappa):
         default=0.8,
         track=True,
         help="Exclusive lower bound on best_chi2 for photon candidates (not an upper chi2 cut).",
+    ),
+    strax.Option(
+        "photon_amplitude_consistency",
+        type=bool,
+        default=True,
+        track=True,
+        help="Require SR5 moving-average and optimal-filter amplitudes to be consistent.",
     ),
     strax.Option(
         "spike_coincidence_window",
@@ -380,7 +401,7 @@ def _profile_fit_numba(x, amplitude, center, kappa):
 class DxHitClassification(strax.Plugin):
     """Classify hits into different types based on their coincidence with spikes."""
 
-    __version__ = "0.6.0"
+    __version__ = "0.7.0"
 
     depends_on = ("hits", "noises")
     provides = "hit_classification"
@@ -1712,6 +1733,10 @@ class DxHitClassification(strax.Plugin):
             & (kappa_ms < self.config["photon_kappa_max_ms"])
             & (hit_classification["best_chi2"] > self.config["photon_min_best_chi2"])
         )
+        if self.config["photon_amplitude_consistency"]:
+            hit_classification["is_photon_candidate"] &= photon_amplitude_consistent(
+                hit_classification["amplitude_moving_average"], hit_classification["best_aOF"]
+            )
 
 
 @export
