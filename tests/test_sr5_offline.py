@@ -129,11 +129,14 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
     assert ctx.get_array("100", "records", progress_bar=False)["channel"].tolist() == [0]
 
 
-def test_amplitude_consistency_lineage(production):
+@pytest.mark.parametrize(
+    "option", ["photon_amplitude_consistency", "photon_energy_chi2", "photon_peak_delay"]
+)
+def test_photon_quality_lineage(production, option):
     _, ctx, _ = production
-    previous = ctx.new_context(config={"photon_amplitude_consistency": False})
+    previous = ctx.new_context(config={option: False})
     plugin = ctx.get_single_plugin("100", "hit_classification")
-    assert plugin.config["photon_amplitude_consistency"] is True
+    assert plugin.config[option] is True
     for target in ("records", "hits", "noises"):
         assert str(ctx.key_for("100", target)) == str(previous.key_for("100", target))
     for target in ("hit_classification", "match", "substrate_events"):

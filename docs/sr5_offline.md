@@ -43,12 +43,35 @@ existing SR5 chain. An operating point outside the reference raises an error.
 A record with samples beyond the shared phase range carries `dx_extrapolated=True`;
 those samples use the records interpolator's linear extrapolation.
 
+## Low-energy photon quality
+
+`qualiphide_sr5_offline` enables two independent, tracked cuts on all channels.
+For reconstructed energy `E = 49.64 * best_aOF` in meV, **below 70 meV**
+both conditions must hold in addition to the existing photon selection.
+
+- `photon_energy_chi2` requires `best_chi2 < 1.4 + 0.75 * (E / 70)**2`.
+- `photon_peak_delay` requires **−10 < signed delay < +40 samples**.
+  The fitted peak is the channel template peak sample plus `best_OF_shift`.
+  Find the first maximum of the three-sample moving average from 100 samples
+  before that peak through 100 samples after it, inclusive. Subtract the
+  fitted peak index. A delay of −10 or +40 fails, as does an incomplete or
+  nonfinite window.
+  This calculation needs the aligned hits, since the saved global peak can
+  occur outside the search window.
+
+At and above 70 meV neither additional condition applies. The existing
+lower chi-squared bound and amplitude consistency requirement still apply.
+To recover the amplitude-only release (0.7.0), pass
+`config={"photon_energy_chi2": False, "photon_peak_delay": False}`.
+Other contexts leave both new options off by default. Each switch changes
+the classification, match and substrate event keys without changing hits or noise.
+
 ## Amplitude consistency cut
 
 `DxHitClassification` rejects photon candidates with unusually large moving-average
-peaks by default, for every channel in both coincidence modes. To restore the
-previous SR5 offline v2 selection, pass `config={"photon_amplitude_consistency": False}`
-to `qualiphide_sr5_offline`. Changing the option changes the classification,
+peaks by default, for every channel in both coincidence modes. To restore
+the selection before 0.7.0, also disable `photon_amplitude_consistency`
+in the configuration above. Changing the option changes the classification,
 match and substrate event keys. The hits and noise keys stay the same.
 
 For the nominal SR5 moving average (three samples), define both quantities in
