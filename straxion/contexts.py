@@ -178,6 +178,8 @@ def qualiphide_sr5_offline(
     the packaged SR5-DM per-channel templates.
     """
     cfg = dict(config or {})
+    cfg.setdefault("photon_energy_chi2", True)
+    cfg.setdefault("photon_peak_delay", True)
     if Path(template_interp_folder).resolve() == Path(SR5_DM_TEMPLATE_FOLDER).resolve() and (
         "template_interp_path" not in cfg
     ):

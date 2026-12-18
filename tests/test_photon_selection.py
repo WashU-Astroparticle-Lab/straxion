@@ -81,6 +81,50 @@ def test_default_amplitude_cut_and_legacy_override(mode):
     plugin.compute_photon_selection(data[:0], data[:0])
 
 
+@pytest.mark.parametrize("chi2,delay", [(True, True), (True, False), (False, True), (False, False)])
+def test_sr5_independent_quality_cuts(chi2, delay):
+    plugin = classifier(photon_energy_chi2=chi2, photon_peak_delay=delay)
+    plugin.dt_exact = 26214.4
+    dt = plugin.dt_exact / 1e9
+    plugin.t_max_dict = {13: 212.1 * dt}
+    plugin.t_max = 210 * dt
+    data = rows(10)
+    data["best_aOF"] = np.array([6, 15, 20, 35, 35, 65, 69, 71, 71, 20]) / 49.64
+    data["best_chi2"] = [1, 1, 1, 1.74, 1.76, 2.0, 2.6, 6, 0.7, 1]
+    data["channel"] = [0, 13, 13, 2, 3, 4, 5, 6, 7, 8]
+    data["best_OF_shift"] = [-3, 6, -7, 0, 1, 2, 3, 0, 0, 0]
+    hit_plugin = DxHits()
+    hit_plugin.config = {"fs": plugin.config["fs"]}
+    hits = np.zeros(10, dtype=hit_plugin.infer_dtype())
+    hits["legacy_spike_coincidence_valid"] = True
+    ma = hits["data_dx_moving_average"]
+    center = np.where(data["channel"] == 13, 212, 210) + data["best_OF_shift"]
+    ma[np.arange(10), center + [40, 39, 40, -100, -75, 100, 0, 90, 90, 0]] = 1
+    ma[3, center[3] + 60] = 0.5
+    ma[9, center[9] + 101] = 2  # The global maximum is outside the local window.
+    plugin.compute_photon_selection(data, hits)
+    np.testing.assert_array_equal(
+        data["is_photon_candidate"],
+        [not delay, True, not delay, True, not chi2, not delay, not chi2, True, False, True],
+    )
+    plugin.compute_photon_selection(data[:0], hits[:0])
+
+
+def test_sr5_exact_energy_and_chi2_boundaries():
+    # Use float64 estimates so exact physical endpoints survive storage.
+    original = rows()
+    fields = [(n, float if n == "best_aOF" else original.dtype[n]) for n in original.dtype.names]
+    data = np.zeros(2, dtype=fields)
+    for name in data.dtype.names:
+        data[name] = original[name]
+    data["best_aOF"] = np.array([35, 70]) / 49.64
+    data["best_chi2"] = [1.75, 3]
+    plugin = classifier(photon_energy_chi2=True, photon_peak_delay=True)
+    # No surviving low-energy rows means no waveform access.
+    plugin.compute_photon_selection(data, data)
+    np.testing.assert_array_equal(data["is_photon_candidate"], [False, True])
+
+
 def test_previous_spike_cut_can_be_restored():
     data = rows(3)
     data["n_spikes_coinciding"] = [3, 4, 5]

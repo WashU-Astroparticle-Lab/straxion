@@ -138,11 +138,15 @@ if config["photon_amplitude_consistency"]:
     accepted &= straxion.photon_amplitude_consistent(
         hits["amplitude_moving_average"], hits["best_aOF"]
     )
-# is_photon_candidate == accepted
+# SR5 offline also applies the two low-energy cuts documented below.
 ```
 
 The amplitude consistency cut defaults to on in both coincidence modes.
-Set `photon_amplitude_consistency=False` to recover the previous photon selection.
+Set `photon_amplitude_consistency=False` to disable this one cut.
+The [SR5 offline selection](sr5_offline.md#low-energy-photon-quality) additionally
+enables `photon_energy_chi2` and `photon_peak_delay` below 70 meV. The latter
+uses a local moving-average maximum within ±100 samples of the fitted peak.
+It leaves the stored global peak and coincidence timing unchanged.
 
 Strax tracks both `max_spike_coincidence` and `photon_kappa_min_ms` in the
 classification lineage. Changing either option changes the classification key
