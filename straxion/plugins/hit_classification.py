@@ -219,7 +219,7 @@ def _profile_fit_numba(x, amplitude, center, kappa):
         type=bool,
         default=False,
         track=True,
-        help="Reject late local moving-average peaks below 70 meV in SR5.",
+        help="Require -10 < local moving-average peak delay < 40 samples below 70 meV in SR5.",
     ),
     strax.Option(
         "spike_coincidence_window",
@@ -415,7 +415,7 @@ def _profile_fit_numba(x, amplitude, center, kappa):
 class DxHitClassification(strax.Plugin):
     """Classify hits into different types based on their coincidence with spikes."""
 
-    __version__ = "0.8.0"
+    __version__ = "0.8.1"
 
     depends_on = ("hits", "noises")
     provides = "hit_classification"
@@ -1758,7 +1758,7 @@ class DxHitClassification(strax.Plugin):
             low = energy < 70.0
             if self.config["photon_energy_chi2"]:
                 accepted[low] &= (
-                    hit_classification["best_chi2"][low] < 1.5 + (energy[low] / 70.0) ** 2
+                    hit_classification["best_chi2"][low] < 1.4 + 0.75 * (energy[low] / 70.0) ** 2
                 )
             if self.config["photon_peak_delay"]:
                 indices = np.flatnonzero(accepted & low)
@@ -1766,7 +1766,7 @@ class DxHitClassification(strax.Plugin):
                     accepted[indices] &= self._passes_peak_delay(hit_classification, hits, indices)
 
     def _passes_peak_delay(self, classification, hits, indices):
-        """Require the local MA peak to be less than 40 samples late.
+        """Require the signed local MA peak delay to lie strictly between -10 and 40 samples.
 
         Use the same nominal peak as the OF, then apply its fitted shift.
         The global peak may belong to an unrelated pulse elsewhere in the hit.
@@ -1783,7 +1783,7 @@ class DxHitClassification(strax.Plugin):
         local = waveforms[indices[valid, None], window]
         delay = np.argmax(local, axis=1) - 100
         passed = np.zeros(len(indices), dtype=bool)
-        passed[valid] = np.isfinite(local).all(axis=1) & (delay < 40)
+        passed[valid] = np.isfinite(local).all(axis=1) & (delay > -10) & (delay < 40)
         return passed
 
 

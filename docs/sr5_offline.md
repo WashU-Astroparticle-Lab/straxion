@@ -49,12 +49,13 @@ those samples use the records interpolator's linear extrapolation.
 For reconstructed energy `E = 49.64 * best_aOF` in meV, **below 70 meV**
 both conditions must hold in addition to the existing photon selection.
 
-- `photon_energy_chi2` requires `best_chi2 < 1.5 + (E / 70)**2`.
-- `photon_peak_delay` requires a signed delay of **less than +40 samples**.
+- `photon_energy_chi2` requires `best_chi2 < 1.4 + 0.75 * (E / 70)**2`.
+- `photon_peak_delay` requires **−10 < signed delay < +40 samples**.
   The fitted peak is the channel template peak sample plus `best_OF_shift`.
   Find the first maximum of the three-sample moving average from 100 samples
   before that peak through 100 samples after it, inclusive. Subtract the
-  fitted peak index. Early peaks pass. An incomplete or nonfinite window fails.
+  fitted peak index. A delay of −10 or +40 fails, as does an incomplete or
+  nonfinite window.
   This calculation needs the aligned hits, since the saved global peak can
   occur outside the search window.
 
