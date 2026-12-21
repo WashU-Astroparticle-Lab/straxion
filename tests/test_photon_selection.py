@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import strax
 import straxion
-from straxion.plugins.hit_classification import DxHitClassification, photon_amplitude_consistent
+from straxion.plugins.hit_classification import DxHitClassification
 from straxion.plugins.hits import DxHits
 
 
@@ -44,6 +44,8 @@ def rows(n=1):
         ("best_chi2", 0.8, False),
         ("best_chi2", 0.801, True),
         ("best_chi2", np.nan, False),
+        ("best_aOF", np.inf, False),
+        ("amplitude_moving_average", np.nan, False),
         ("is_symmetric_spike", True, False),
         ("is_truncated_hit", True, False),
     ],
@@ -55,30 +57,34 @@ def test_nominal_background_decision_boundaries(field, value, expected):
     assert bool(data["is_photon_candidate"][0]) is expected
 
 
-def test_amplitude_boundaries():
-    # Low energy tests the absolute excess. High energy tests the ratio.
-    ma = np.array([35, 35.01, 50, 50.01, 80, 80.01, 30, 70, np.nan, 30])
-    of = np.array([10, 10, 25, 25, 40, 40, 10, 40, 20, np.inf])
-    valid = photon_amplitude_consistent(ma / (49.64 / 1.54e-6), of / 49.64)
-    np.testing.assert_array_equal(
-        valid, [True, False, True, False, True, False, True, True, False, False]
-    )
-
-
 @pytest.mark.parametrize("mode", ["legacy_record", "hit_peaks"])
-def test_default_amplitude_cut_and_legacy_override(mode):
-    data = rows(5)
-    data["channel"] = [13, 0, 13, 23, 40]
-    data["amplitude_moving_average"] = np.array([60, 60, 30, 70, 20]) * 1.54e-6 / 49.64
-    data["best_aOF"] = np.array([15, 15, 10, 40, 15]) / 49.64
+@pytest.mark.parametrize("sr5_quality", [False, True])
+def test_peak_size_does_not_veto_photons(mode, sr5_quality):
+    plugin = classifier(
+        classification_coincidence_mode=mode,
+        photon_energy_chi2=sr5_quality,
+        photon_peak_delay=sr5_quality,
+    )
+    plugin.dt_exact = 26214.4
+    plugin.t_max = 210 * plugin.dt_exact / 1e9
+    plugin.t_max_dict = {}
+    data = rows(6)
+    data["channel"] = [13, 0, 13, 23, 40, 7]
+    data["best_aOF"] = np.array([15, 35, 69, 71, 400, 15]) / 49.64
     data["is_truncated_hit"][-1] = True
-    legacy = classifier(classification_coincidence_mode=mode, photon_amplitude_consistency=False)
-    legacy.compute_photon_selection(data, data)
-    np.testing.assert_array_equal(data["is_photon_candidate"], [True, True, True, True, False])
-    plugin = classifier(classification_coincidence_mode=mode)
-    plugin.compute_photon_selection(data, data)
-    np.testing.assert_array_equal(data["is_photon_candidate"], [False, False, True, True, False])
-    plugin.compute_photon_selection(data[:0], data[:0])
+    hit_plugin = DxHits()
+    hit_plugin.config = {"fs": plugin.config["fs"]}
+    hits = np.zeros(len(data), dtype=hit_plugin.infer_dtype())
+    hits["legacy_spike_coincidence_valid"] = True
+    hits["peak_ma_valid"] = True
+    hits["hit_coincidence"] = 1
+    for peak in (1e-7, 1e-3):
+        data["amplitude_moving_average"] = peak
+        hits["data_dx_moving_average"][:, 210] = peak
+        plugin.compute_photon_selection(data, hits)
+        np.testing.assert_array_equal(
+            data["is_photon_candidate"], [True, True, True, True, True, False]
+        )
 
 
 @pytest.mark.parametrize("chi2,delay", [(True, True), (True, False), (False, True), (False, False)])
@@ -208,7 +214,6 @@ def test_invalid_selection_configuration(config):
         {"photon_kappa_min_ms": 0.7},
         {"photon_kappa_max_ms": 2.4},
         {"photon_min_best_chi2": 0.9},
-        {"photon_amplitude_consistency": False},
         {"max_spike_coincidence": 4},
         {"classification_coincidence_mode": "hit_peaks"},
         {"compute_legacy_spike_coincidence": False},

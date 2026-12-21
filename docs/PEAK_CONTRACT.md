@@ -101,8 +101,8 @@ With the defaults it requires all of:
 - `n_spikes_coinciding <= 3` (inclusive `max_spike_coincidence=3`).
 - `0.5 < kappa / fs * 1000 < 2.5` milliseconds.
 - `best_chi2 > 0.8`. This is deliberately a **lower** bound.
-- Finite amplitude estimates that pass the
-  [amplitude consistency cut](sr5_offline.md#amplitude-consistency-cut).
+- Finite moving-average and optimal-filter estimates. There is no cut on
+  their relative size.
 
 The three shape-cut options are `photon_kappa_min_ms`, `photon_kappa_max_ms`,
 and `photon_min_best_chi2`; their bounds are exclusive and tracked in lineage.
@@ -126,6 +126,8 @@ legacy calculation may be disabled to avoid its cost. For a complete cut flow:
 kappa_ms = hits["kappa"] / config["fs"] * 1000
 accepted = (
     hits["peak_ma_valid"]
+    & np.isfinite(hits["best_aOF"])
+    & np.isfinite(hits["amplitude_moving_average"])
     & ~hits["is_coincident_with_hits"]
     & ~hits["is_symmetric_spike"]
     & ~hits["is_truncated_hit"]
@@ -134,15 +136,9 @@ accepted = (
     & (kappa_ms < config["photon_kappa_max_ms"])
     & (hits["best_chi2"] > config["photon_min_best_chi2"])
 )
-if config["photon_amplitude_consistency"]:
-    accepted &= straxion.photon_amplitude_consistent(
-        hits["amplitude_moving_average"], hits["best_aOF"]
-    )
 # SR5 offline also applies the two low-energy cuts documented below.
 ```
 
-The amplitude consistency cut defaults to on in both coincidence modes.
-Set `photon_amplitude_consistency=False` to disable this one cut.
 The [SR5 offline selection](sr5_offline.md#low-energy-photon-quality) additionally
 enables `photon_energy_chi2` and `photon_peak_delay` below 70 meV. The latter
 uses a local moving-average maximum within ±100 samples of the fitted peak.

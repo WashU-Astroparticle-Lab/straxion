@@ -129,9 +129,7 @@ def test_offline_ignores_trailing_tones(production, tmp_path):
     assert ctx.get_array("100", "records", progress_bar=False)["channel"].tolist() == [0]
 
 
-@pytest.mark.parametrize(
-    "option", ["photon_amplitude_consistency", "photon_energy_chi2", "photon_peak_delay"]
-)
+@pytest.mark.parametrize("option", ["photon_energy_chi2", "photon_peak_delay"])
 def test_photon_quality_lineage(production, option):
     _, ctx, _ = production
     previous = ctx.new_context(config={option: False})

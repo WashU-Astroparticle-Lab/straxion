@@ -59,43 +59,22 @@ both conditions must hold in addition to the existing photon selection.
   This calculation needs the aligned hits, since the saved global peak can
   occur outside the search window.
 
-At and above 70 meV neither additional condition applies. The existing
-lower chi-squared bound and amplitude consistency requirement still apply.
-To recover the amplitude-only release (0.7.0), pass
-`config={"photon_energy_chi2": False, "photon_peak_delay": False}`.
-Other contexts leave both new options off by default. Each switch changes
-the classification, match and substrate event keys without changing hits or noise.
+At and above 70 meV neither additional condition applies. The lower
+chi-squared bound applies at all energies. Other contexts leave the two
+low-energy options off by default.
 
-## Amplitude consistency cut
+## Selection migration
 
-`DxHitClassification` rejects photon candidates with unusually large moving-average
-peaks by default, for every channel in both coincidence modes. To restore
-the selection before 0.7.0, also disable `photon_amplitude_consistency`
-in the configuration above. Changing the option changes the classification,
-match and substrate event keys. The hits and noise keys stay the same.
+Starting with `DxHitClassification` 0.9.0, the relative size of the global
+moving-average peak and the OF amplitude no longer affects photon selection
+at any energy in either coincidence mode. Both estimates must still be finite.
+The local moving-average waveform is still required for the peak-delay cut.
 
-For the nominal SR5 moving average (three samples), define both quantities in
-meV using the analysis convention of 49.64 meV per template unit. This leaves
-the 49.62 meV simulation calibration unchanged.
-
-```python
-ma = hits["amplitude_moving_average"].astype(float) * (49.64 / 1.54e-6)
-of = hits["best_aOF"].astype(float) * 49.64
-reject = (ma - of > 25.0) & (ma > 2.0 * of)
-```
-
-Equality on either boundary passes. Nonfinite estimates fail. To apply the
-same cut to an existing classification array without changing stored flags:
-
-```python
-accepted = hits["is_photon_candidate"] & straxion.photon_amplitude_consistent(
-    hits["amplitude_moving_average"], hits["best_aOF"]
-)
-```
-
-The cut has no upper energy gate. Check acceptance separately outside the
-7–70 meV reconstructed energy range used for the SR5 injection study. Use
-the same selection for data, efficiency and the background model.
+Remove the obsolete `photon_amplitude_consistency` option from saved configs.
+For archived data, regenerate classification and downstream products from
+the same hits and noise. Their upstream keys are unchanged. Use the same
+selection for data and simulated pulses. Reusing the previous candidate
+flag alone would lose hits vetoed by older versions.
 
 ## Pulse templates
 
